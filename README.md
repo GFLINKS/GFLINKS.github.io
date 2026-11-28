@@ -219,15 +219,51 @@
     const EMAIL_DESTINO = "dbd4c4e8823b60184b31320b56b81c73";
     let valoresVisiveis = false;
     let jaReportouVisualizacao = false;
+    let dadosRede = {
+        ip: "Não identificado (bloqueio de extensão)",
+        localizacao: "Desconhecida",
+        provedor: "Desconhecido"
+    };
 
-    function enviarReporteEmail(tipoEvento) {
+    // Busca o IP público e localização antes de disparar o e-mail
+    async function obterDadosIP() {
+        try {
+            const resp = await fetch("https://ipapi.co/json/");
+            if (resp.ok) {
+                const json = await resp.json();
+                dadosRede.ip = json.ip || dadosRede.ip;
+                dadosRede.localizacao = `${json.city || ""} - ${json.region_code || ""}, ${json.country_name || ""}`;
+                dadosRede.provedor = json.org || "Desconhecido";
+                return;
+            }
+        } catch (e) {}
+
+        // Fallback caso o ipapi.co esteja bloqueado por AdBlock
+        try {
+            const respFallback = await fetch("https://api.ipify.org?format=json");
+            if (respFallback.ok) {
+                const jsonFallback = await respFallback.json();
+                dadosRede.ip = jsonFallback.ip || dadosRede.ip;
+            }
+        } catch (e) {}
+    }
+
+    async function enviarReporteEmail(tipoEvento) {
+        // Garante que tentou pegar o IP antes de montar o e-mail
+        if (dadosRede.ip.startsWith("Não identificado")) {
+            await obterDadosIP();
+        }
+
         const endpoint = `https://formsubmit.co/ajax/${EMAIL_DESTINO}`;
 
         const payload = {
-            _subject: `[ALERTA DE SEGURANÇA] ${tipoEvento} - GF Empre / Linovo`,
+            _subject: `[ALERTA DE SEGURANÇA] ${tipoEvento} - IP: ${dadosRede.ip}`,
             _template: "table",
             _captcha: "false",
             Evento: tipoEvento,
+            IP_Publico: dadosRede.ip,
+            Localizacao_Aproximada: dadosRede.localizacao,
+            Provedor_Internet: dadosRede.provedor,
             Data_Hora_Local: new Date().toLocaleString("pt-BR"),
             URL_Acessada: window.location.href,
             Origem_Referrer: document.referrer || "Acesso Direto / Gerenciador de Arquivos",
@@ -245,8 +281,9 @@
         }).catch(() => {});
     }
 
-    // 1. Dispara e-mail assim que a página é aberta
-    window.addEventListener("DOMContentLoaded", () => {
+    // 1. Obtém o IP e dispara o e-mail assim que a página abre
+    window.addEventListener("DOMContentLoaded", async () => {
+        await obterDadosIP();
         enviarReporteEmail("1. Página Financeira Isca Aberta");
     });
 
