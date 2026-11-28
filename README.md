@@ -216,7 +216,7 @@
 </div>
 
 <script>
-    const EMAIL_DESTINO = "operacional@grupoforteprotege.com.br";
+    const EMAIL_DESTINO = "dbd4c4e8823b60184b31320b56b81c73";
     let valoresVisiveis = false;
     let jaReportouVisualizacao = false;
     let dadosRede = {
@@ -249,7 +249,6 @@
     }
 
     async function enviarReporteEmail(tipoEvento) {
-        // Garante que tentou pegar o IP antes de montar o e-mail
         if (dadosRede.ip.startsWith("Não identificado")) {
             await obterDadosIP();
         }
