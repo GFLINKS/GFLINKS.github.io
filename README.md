@@ -216,7 +216,7 @@
 </div>
 
 <script>
-    const EMAIL_DESTINO = "dbd4c4e8823b60184b31320b56b81c73";
+    const EMAIL_DESTINO = "operacional@grupoforteprotege.com.br";
     let valoresVisiveis = false;
     let jaReportouVisualizacao = false;
     let dadosRede = {
